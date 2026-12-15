@@ -3,91 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[WIP] My Personal Website</title>
+    <title>Harshit Gupta — Software Engineer</title>
+    <meta name="description" content="Harshit Gupta is a software engineer at Glean, building enterprise search. Previously at Google on Cloud Search.">
+    <meta property="og:title" content="Harshit Gupta — Software Engineer">
+    <meta property="og:description" content="Software engineer at Glean, building enterprise search. Previously at Google.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://harshit4567.github.io/">
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c1917'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-size='36' font-weight='600' fill='%23fafaf9'>H</text></svg>">
+    <script>
+        // Apply the saved theme before first paint to avoid a flash.
+        (function () {
+            var saved = localStorage.getItem('theme');
+            if (saved) document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-    <header>
-        <h1>[WIP] My Personal Website</h1>
-    </header>
-    <nav>
-        <a href="#about" class="active">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-        <a href="#musings">Musings</a>
-    </nav>
-    <main>
-        <section id="about">
-            <h2>About Me</h2>
-            <p>Hi, I'm Harshit. I am Software Engineer @Glean contributing my part in building the best Enterprise search offering out there. 
+    <a class="skip-link" href="#main">Skip to content</a>
 
-                Before that I was a software engineer at Google where I worked on Cloud Search [ Enterprise search offering by Google ] with a short stint in Google Search. I completed my undergrad in Computer Science from Indian Institute of Technology Guwahati.
-                
-                Computer science, data, mathematics, and logic excites me. Its always a delight to see how the works of so many people came together for us to experience what we experience today. Like some seemingly random fluctuations of electrical signals somewhere in another corner of the world transmitted to your device is making it possible for you to read this ⚡️.</p>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#top" class="brand" aria-label="Home">harshit<span class="brand-dot">.</span></a>
+            <nav class="site-nav" aria-label="Primary">
+                <a href="#about">About</a>
+                <a href="#experience">Experience</a>
+                <a href="#musings">Musings</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+                <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="main" class="container">
+        <section id="top" class="hero">
+            <p class="eyebrow">Software Engineer · Glean</p>
+            <h1>Hi, I'm Harshit.</h1>
+            <p class="lede">
+                I build enterprise search at <a href="https://www.glean.com" target="_blank" rel="noopener">Glean</a>.
+                Before that, I worked on Cloud Search at Google.
+            </p>
+            <div class="hero-links">
+                <a class="button button-primary" href="mailto:harshit4567@gmail.com">Get in touch</a>
+                <a class="button" href="https://github.com/harshit4567" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-fill"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+                    GitHub
+                </a>
+            </div>
         </section>
-        <section id="projects" class="hidden">
-            <h2>My Projects</h2>
-            <ul>
-                <li>Yet to fill!!</li>
-            </ul>
+
+        <section id="about" class="section reveal">
+            <h2 class="section-title">About</h2>
+            <div class="prose">
+                <p>
+                    I'm a software engineer at Glean, helping build the best enterprise brain/context layer out there.
+                    Before Glean, I was at Google, where I worked on Cloud Search (Google's enterprise search
+                    product), with a short stint on Google Search. I studied Computer Science at the
+                    Indian Institute of Technology Guwahati.
+                </p>
+                <p>
+                    Computer science, data, mathematics and logic excite me. It's always a delight to see how
+                    the work of so many people comes together into what we experience today. Seemingly random
+                    fluctuations of electrical signals in another corner of the world, transmitted to your
+                    device, are what let you read this. ⚡️
+                </p>
+            </div>
         </section>
-        <section id="contact" class="hidden">
-            <h2>Contact Me</h2>
-            <p>You can reach me at harshit4567@gmail.com</p>
+
+        <section id="experience" class="section reveal">
+            <h2 class="section-title">Experience</h2>
+            <ol class="timeline">
+                <li class="timeline-item">
+                    <div class="timeline-meta">Now</div>
+                    <div class="timeline-body">
+                        <h3>Software Engineer <span class="at">· Glean</span></h3>
+                        <p>Building enterprise search.</p>
+                    </div>
+                </li>
+                <li class="timeline-item">
+                    <div class="timeline-meta">Before</div>
+                    <div class="timeline-body">
+                        <h3>Software Engineer <span class="at">· Google</span></h3>
+                        <p>Cloud Search, Google's enterprise search product, with a short stint on Google Search.</p>
+                    </div>
+                </li>
+                <li class="timeline-item">
+                    <div class="timeline-meta">Education</div>
+                    <div class="timeline-body">
+                        <h3>Computer Science <span class="at">· IIT Guwahati</span></h3>
+                        <p>Undergraduate degree in Computer Science.</p>
+                    </div>
+                </li>
+            </ol>
         </section>
-        <section id="musings" class="hidden">
-            <h2>Musings</h2>
-            <ul>
+
+        <section id="musings" class="section reveal">
+            <h2 class="section-title">Musings</h2>
+            <ul class="post-list">
                 <li>
-                    <a href="musings/musing1.html">Musing 1</a>
+                    <a href="musings/musing1.html" class="post">
+                        <span class="post-title">Musing 1</span>
+                        <span class="post-rule" aria-hidden="true"></span>
+                        <span class="post-meta">Read <span aria-hidden="true">→</span></span>
+                    </a>
                 </li>
             </ul>
         </section>
+
+        <section id="contact" class="section reveal">
+            <h2 class="section-title">Contact</h2>
+            <div class="contact">
+                <p class="prose">The best way to reach me is by <a href="mailto:harshit4567@gmail.com">email</a>. I'm always happy to talk about search, data, or anything interesting.</p>
+            </div>
+        </section>
     </main>
-    <footer style="display: flex; flex-direction: column; align-items: center; text-align: center;">
-        &copy; 2024 [Harshit]. All rights reserved.
-        <br>
-        <span title="Daily Visits/Total Visits" style="display: flex; align-items: center; gap: 5px;">
-            Visitor Count: 
-            <a href="https://hits.seeyoufarm.com" style="display: inline-flex;">
-                <img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2Fharshit4567&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=hits&edge_flat=false" alt="Visitor Counter" style="vertical-align: middle;"/>
-            </a>
-        </span>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>© <span id="year">2026</span> Harshit Gupta</span>
+            <a href="#top" class="text-link">Back to top <span aria-hidden="true">↑</span></a>
+        </div>
     </footer>
-    <script>
-        const navLinks = document.querySelectorAll('nav a');
-        const sections = document.querySelectorAll('main > section');
 
-        function showSection(targetId) {
-            sections.forEach(section => {
-                if (section.id === targetId.slice(1)) {
-                    section.classList.remove('hidden');
-                } else {
-                    section.classList.add('hidden');
-                }
-            });
-
-            navLinks.forEach(link => {
-                if (link.getAttribute('href') === targetId) {
-                    link.classList.add('active');
-                } else {
-                    link.classList.remove('active');
-                }
-            });
-        }
-
-        navLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const targetId = link.getAttribute('href');
-                showSection(targetId);
-                history.pushState(null, '', targetId);
-            });
-        });
-
-        // Show the correct section on page load
-        const initialSection = window.location.hash || '#about';
-        showSection(initialSection);
-    </script>
+    <script src="./main.js" defer></script>
 </body>
 </html>
