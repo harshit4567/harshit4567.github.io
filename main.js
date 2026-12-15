@@ -39,6 +39,51 @@
     var year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
 
+    // ----- Highlight the nav link for the section in view -----
+    var navLinks = document.querySelectorAll('.site-nav a');
+    var sections = Array.prototype.map.call(navLinks, function (link) {
+        return document.querySelector(link.getAttribute('href'));
+    }).filter(Boolean);
+
+    function setActive(id) {
+        navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+    }
+
+    // Active section = the last one whose top has passed 40% of the viewport.
+    // Nothing is active at the very top; the last section is active at the very bottom.
+    function updateActive() {
+        if (!sections.length) return;
+        if (window.scrollY < 40) {
+            setActive('');
+            return;
+        }
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+            setActive(sections[sections.length - 1].id);
+            return;
+        }
+        var line = window.innerHeight * 0.4;
+        var current = '';
+        sections.forEach(function (section) {
+            if (section.getBoundingClientRect().top <= line) current = section.id;
+        });
+        setActive(current);
+    }
+
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+            ticking = false;
+            updateActive();
+        });
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    window.addEventListener('load', updateActive);
+    updateActive();
+
     if (!('IntersectionObserver' in window)) {
         document.querySelectorAll('.reveal').forEach(function (el) {
             el.classList.add('visible');
@@ -58,40 +103,4 @@
     document.querySelectorAll('.reveal').forEach(function (el) {
         revealObserver.observe(el);
     });
-
-    // ----- Highlight the nav link for the section in view -----
-    var navLinks = document.querySelectorAll('.site-nav a');
-    if (!navLinks.length) return;
-
-    var sections = Array.prototype.map.call(navLinks, function (link) {
-        return document.querySelector(link.getAttribute('href'));
-    }).filter(Boolean);
-
-    function setActive(id) {
-        navLinks.forEach(function (link) {
-            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
-        });
-    }
-
-    var navObserver = new IntersectionObserver(function (entries) {
-        if (window.scrollY < 40) {
-            setActive('');
-            return;
-        }
-        entries.forEach(function (entry) {
-            if (entry.isIntersecting) setActive(entry.target.id);
-        });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    sections.forEach(function (section) {
-        navObserver.observe(section);
-    });
-
-    // At the very top, clear the highlight; at the bottom, highlight the last section.
-    window.addEventListener('scroll', function () {
-        if (window.scrollY < 40) {
-            setActive('');
-        } else if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
-            setActive(sections[sections.length - 1].id);
-        }
-    }, { passive: true });
 })();

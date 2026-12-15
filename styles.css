@@ -341,39 +341,110 @@ svg.icon-fill {
 
 /* ---------- Timeline ---------- */
 .timeline {
+    --dot: 9px;
+    --line: 24px;           /* line box of the company name */
+    --item-gap: 28px;
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 28px;
+    gap: var(--item-gap);
+    line-height: 1.5;
 }
 
-.timeline-item {
+/* Two columns: content on the left, dates in their own column on the right,
+   so long descriptions wrap before they reach the dates. */
+.tl-item {
+    position: relative;
+    padding-left: 28px;
     display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 48px;
+    align-items: baseline;
 }
 
-.timeline-meta {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--subtle);
-    padding-top: 3px;
+.tl-item > * {
+    grid-column: 1;
 }
 
-.timeline-body h3 {
+.tl-item > .tl-head {
+    display: contents;
+}
+
+.tl-head h3 {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.tl-head .tl-date {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Dot, vertically centred on the company name. */
+.tl-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc((var(--line) - var(--dot)) / 2);
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--border);
+    box-shadow: 0 0 0 1px var(--subtle) inset;
+}
+
+.tl-item.is-current::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* Rail segment from this dot to the next one, with a small gap at each end. */
+.tl-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--dot) / 2 - 0.5px);
+    top: calc((var(--line) + var(--dot)) / 2 + 6px);
+    bottom: calc(-1 * var(--item-gap) - (var(--line) - var(--dot)) / 2 + 6px);
+    width: 1px;
+    background: var(--border);
+}
+
+.tl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 16px;
+}
+
+.tl-head h3 {
     font-size: 16px;
-    margin-bottom: 4px;
+    line-height: var(--line);
 }
 
-.timeline-body .at {
+.tl-date {
+    font-size: 14px;
     color: var(--muted);
-    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.timeline-body p {
-    color: var(--muted);
+.tl-role {
     font-size: 15px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.tl-desc {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* No role line: keep the description tight under the company name. */
+.tl-head + .tl-desc {
+    margin-top: 0;
 }
 
 /* ---------- Project cards ---------- */
@@ -640,13 +711,34 @@ svg.icon-fill {
         font-size: 17px;
     }
 
+    .hero-links {
+        gap: 8px;
+    }
+
+    .button {
+        height: 40px;
+        padding: 0 13px;
+        font-size: 14px;
+        gap: 6px;
+    }
+
+    .button svg {
+        width: 16px;
+        height: 16px;
+    }
+
     .card-list {
         grid-template-columns: 1fr;
     }
 
-    .timeline-item {
-        grid-template-columns: 1fr;
-        gap: 4px;
+    /* On phones, drop the date column and keep the date beside the company name. */
+    .tl-item {
+        display: block;
+        padding-left: 26px;
+    }
+
+    .tl-item > .tl-head {
+        display: flex;
     }
 }
 
