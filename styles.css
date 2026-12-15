@@ -314,11 +314,18 @@ svg.icon-fill {
 }
 
 .section-title {
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: normal;
-    color: var(--muted);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
     margin-bottom: 24px;
+}
+
+.section-intro {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: -18px 0 24px;
 }
 
 .prose p + p {
@@ -539,6 +546,7 @@ svg.icon-fill {
 
 .post-rule {
     flex: 1;
+    min-width: 24px;
     height: 1px;
     background: var(--border);
 }
@@ -547,12 +555,298 @@ svg.icon-fill {
     font-family: var(--font-mono);
     font-size: 13px;
     color: var(--subtle);
+    white-space: nowrap;
     transition: color 0.15s ease;
 }
 
 .post:hover .post-title,
 .post:hover .post-meta {
     color: var(--accent);
+}
+
+/* ---------- Good reads list ---------- */
+/* Open list: a row only gets its own container on hover or when highlighted. */
+.read-list {
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    /* Pull rows out by their padding + border so the icons line up with the text column. */
+    margin: 0 -19px;
+    padding: 0;
+}
+
+.read-item {
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.read-item:hover {
+    border-color: var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.read {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+    padding: 14px 8px 14px 18px;
+}
+
+/*
+ * Hairline stack of three sheets before each read. On hover the sheets slide
+ * apart a little; on a shared-link landing they spread out sideways, upright.
+ */
+.stack {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    /* The sheets sit 7.5px into the box; pull it left so they line up with the text column. */
+    margin-left: -6px;
+    color: var(--muted);
+    transition: color 0.2s ease;
+}
+
+.stack-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+    stroke-width: 1;
+    stroke-linejoin: round;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.stack-sheet rect {
+    fill: var(--surface);
+}
+
+.stack-heading {
+    stroke-width: 1.6;
+}
+
+.stack-lines {
+    stroke: var(--subtle);
+}
+
+/* Resting: the back sheets peek out up and to the right. */
+.stack .s2 {
+    transform: translate(2px, -2px);
+    transition-delay: 0.04s;
+}
+
+.stack .s3 {
+    transform: translate(4px, -4px);
+    transition-delay: 0.08s;
+}
+
+.read:hover .stack {
+    color: var(--accent);
+}
+
+.read:hover .stack .s1 {
+    transform: translate(-2px, 0);
+}
+
+.read:hover .stack .s3 {
+    transform: translate(6px, -3px);
+}
+
+.read-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.read-title {
+    font-weight: 500;
+    line-height: 1.45;
+    transition: color 0.15s ease;
+}
+
+.read-source {
+    margin-top: 2px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.read:hover .read-title,
+.read:hover .arrow {
+    color: var(--accent);
+}
+
+.read:hover .arrow {
+    transform: translate(2px, -2px);
+}
+
+/* Copy-link button, shown on hover or focus (always on touch screens). */
+.read-share {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--subtle);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.read-item:hover .read-share,
+.read-share:focus-visible,
+.read-share.copied {
+    opacity: 1;
+}
+
+.read-share:hover {
+    color: var(--text);
+    border-color: var(--border);
+    background: var(--surface);
+}
+
+.read-share svg {
+    width: 16px;
+    height: 16px;
+}
+
+.read-share .icon-check,
+.read-share.copied .icon-link {
+    display: none;
+}
+
+.read-share.copied .icon-check {
+    display: block;
+    color: var(--accent);
+}
+
+.read-share.copied::after {
+    content: "Link copied";
+    position: absolute;
+    right: calc(100% + 6px);
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: nowrap;
+    color: var(--bg);
+    background: var(--text);
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+@media (hover: none) {
+    .read-share {
+        opacity: 1;
+    }
+}
+
+/* Highlight for a read opened from a shared link (/#<id>). */
+.read-item.is-highlighted {
+    animation: read-highlight 2.8s ease both;
+}
+
+.read-item.is-highlighted .read-title {
+    animation: read-title-highlight 2.8s ease both;
+}
+
+.read-item.is-highlighted .stack {
+    animation: stack-tint 2.8s ease both;
+}
+
+.read-item.is-highlighted .stack .s1 {
+    animation: stack-spread-1 2.8s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+.read-item.is-highlighted .stack .s2 {
+    animation: stack-spread-2 2.8s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+.read-item.is-highlighted .stack .s3 {
+    animation: stack-spread-3 2.8s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes stack-spread-1 {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+    16%,
+    65% {
+        transform: translate(-6px, 1px);
+    }
+}
+
+@keyframes stack-spread-2 {
+    0%,
+    100% {
+        transform: translate(2px, -2px);
+    }
+    18%,
+    65% {
+        transform: translate(1px, -1px);
+    }
+}
+
+@keyframes stack-spread-3 {
+    0%,
+    100% {
+        transform: translate(4px, -4px);
+    }
+    20%,
+    65% {
+        transform: translate(8px, -3px);
+    }
+}
+
+@keyframes stack-tint {
+    0%,
+    100% {
+        color: var(--muted);
+    }
+    12%,
+    65% {
+        color: var(--accent);
+    }
+}
+
+@keyframes read-highlight {
+    0%,
+    100% {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: 0 0 0 0 transparent;
+    }
+    12%,
+    65% {
+        background-color: var(--surface);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+}
+
+@keyframes read-title-highlight {
+    0%,
+    100% {
+        color: var(--text);
+    }
+    12%,
+    65% {
+        color: var(--accent);
+    }
 }
 
 /* ---------- Contact ---------- */
@@ -735,5 +1029,38 @@ svg.icon-fill {
     .js .reveal {
         opacity: 1;
         transform: none;
+    }
+
+    .read-item.is-highlighted,
+    .read-item.is-highlighted .read-title,
+    .read-item.is-highlighted .stack,
+    .read-item.is-highlighted .stack-sheet {
+        animation: none;
+    }
+
+    .read-item.is-highlighted .stack {
+        color: var(--accent);
+    }
+
+    .read-item.is-highlighted .stack .s1 {
+        transform: translate(-6px, 1px);
+    }
+
+    .read-item.is-highlighted .stack .s2 {
+        transform: translate(1px, -1px);
+    }
+
+    .read-item.is-highlighted .stack .s3 {
+        transform: translate(8px, -3px);
+    }
+
+    .read-item.is-highlighted {
+        background: var(--surface);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .read-item.is-highlighted .read-title {
+        color: var(--accent);
     }
 }

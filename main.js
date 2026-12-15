@@ -84,6 +84,84 @@
     window.addEventListener('load', updateActive);
     updateActive();
 
+    // ----- Shared links to a good read (/#<id>) -----
+    // Opening the site with a read's id in the hash scrolls to that read and highlights it.
+    function highlightRead(id, smooth) {
+        var item = id && document.getElementById(id);
+        if (!item || !item.classList.contains('read-item')) return;
+
+        var section = item.closest('.reveal');
+        if (section) section.classList.add('visible');
+        item.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'center' });
+
+        item.classList.remove('is-highlighted');
+        clearTimeout(item.highlightTimer);
+        item.highlightTimer = setTimeout(function () {
+            item.classList.add('is-highlighted');
+            item.highlightTimer = setTimeout(function () {
+                item.classList.remove('is-highlighted');
+            }, 3000);
+        }, smooth ? 450 : 300);
+    }
+
+    function hashId() {
+        try {
+            return decodeURIComponent(window.location.hash.slice(1));
+        } catch (e) {
+            return '';
+        }
+    }
+
+    highlightRead(hashId(), false);
+    window.addEventListener('hashchange', function () {
+        highlightRead(hashId(), true);
+    });
+
+    // Copy-link buttons next to each read.
+    function copyText(value) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(value);
+        }
+        return new Promise(function (resolve, reject) {
+            var field = document.createElement('textarea');
+            field.value = value;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.appendChild(field);
+            field.select();
+            var ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
+            }
+            document.body.removeChild(field);
+            if (ok) resolve();
+            else reject(new Error('copy failed'));
+        });
+    }
+
+    document.querySelectorAll('.read-share').forEach(function (button) {
+        var label = button.getAttribute('aria-label');
+        button.addEventListener('click', function () {
+            var id = button.closest('.read-item').id;
+            var url = window.location.href.split('#')[0] + '#' + id;
+            copyText(url).then(function () {
+                button.classList.add('copied');
+                button.setAttribute('aria-label', 'Link copied');
+                clearTimeout(button.copiedTimer);
+                button.copiedTimer = setTimeout(function () {
+                    button.classList.remove('copied');
+                    button.setAttribute('aria-label', label);
+                }, 1800);
+            }, function () {
+                // Clipboard unavailable: put the link in the address bar instead.
+                history.replaceState(null, '', '#' + id);
+            });
+        });
+    });
+
     if (!('IntersectionObserver' in window)) {
         document.querySelectorAll('.reveal').forEach(function (el) {
             el.classList.add('visible');

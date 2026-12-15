@@ -30,6 +30,7 @@
             <nav class="site-nav" aria-label="Primary">
                 <a href="#experience">Experience</a>
                 <a href="#musings">Musings</a>
+                <a href="#reads">Reads</a>
                 <a href="#contact">Contact</a>
             </nav>
             <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
@@ -104,6 +105,54 @@
                         <span class="post-rule" aria-hidden="true"></span>
                         <span class="post-meta">Read <span aria-hidden="true">→</span></span>
                     </a>
+                </li>
+            </ul>
+        </section>
+
+        <section id="reads" class="section reveal">
+            <h2 class="section-title">Good reads</h2>
+            <p class="section-intro">Posts and articles by other people that I keep coming back to.</p>
+            <!--
+                To add a read, copy one <li> block and change the id, link, title and source.
+                The id must be unique: https://harshit4567.github.io/#<id> opens this section
+                and highlights that read.
+            -->
+            <ul class="read-list">
+                <li id="bitter-lesson" class="read-item">
+                    <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf" class="read" target="_blank" rel="noopener">
+                        <span class="stack" aria-hidden="true">
+                            <svg class="stack-sheet s3" viewBox="0 0 32 32"><rect x="7.5" y="4.5" width="16" height="22" rx="1.5"/></svg>
+                            <svg class="stack-sheet s2" viewBox="0 0 32 32"><rect x="7.5" y="4.5" width="16" height="22" rx="1.5"/></svg>
+                            <svg class="stack-sheet s1" viewBox="0 0 32 32"><rect x="7.5" y="4.5" width="16" height="22" rx="1.5"/><path class="stack-heading" d="M10 9.5h7"/><path class="stack-lines" d="M10 13h10M10 16h10M10 19h7"/></svg>
+                        </span>
+                        <span class="read-text">
+                            <span class="read-title">The Bitter Lesson</span>
+                            <span class="read-source">Rich Sutton</span>
+                        </span>
+                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                    </a>
+                    <button class="read-share" type="button" aria-label="Copy link to The Bitter Lesson">
+                        <svg class="icon-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
+                </li>
+                <li id="do-you-still-read-the-code" class="read-item">
+                    <a href="https://zanlib.dev/blog/do-you-still-read-the-code/" class="read" target="_blank" rel="noopener">
+                        <span class="stack" aria-hidden="true">
+                            <svg class="stack-sheet s3" viewBox="0 0 32 32"><rect x="7.5" y="4.5" width="16" height="22" rx="1.5"/></svg>
+                            <svg class="stack-sheet s2" viewBox="0 0 32 32"><rect x="7.5" y="4.5" width="16" height="22" rx="1.5"/></svg>
+                            <svg class="stack-sheet s1" viewBox="0 0 32 32"><rect x="7.5" y="4.5" width="16" height="22" rx="1.5"/><path class="stack-heading" d="M10 9.5h7"/><path class="stack-lines" d="M10 13h10M10 16h10M10 19h7"/></svg>
+                        </span>
+                        <span class="read-text">
+                            <span class="read-title">Do You Still Read the Code?</span>
+                            <span class="read-source">Marek Chotoborski</span>
+                        </span>
+                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                    </a>
+                    <button class="read-share" type="button" aria-label="Copy link to Do You Still Read the Code?">
+                        <svg class="icon-link" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </button>
                 </li>
             </ul>
         </section>
