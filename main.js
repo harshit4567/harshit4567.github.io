@@ -2,6 +2,19 @@
     var root = document.documentElement;
     root.classList.add('js');
 
+    // ----- Local preview -----
+    // GitHub Pages serves folder/index.html for links like ./library/, but a page opened from
+    // disk (file://) shows a folder listing instead. Point such links at index.html locally.
+    if (window.location.protocol === 'file:') {
+        document.querySelectorAll('a[href]').forEach(function (link) {
+            var url = new URL(link.href);
+            if (url.protocol === 'file:' && url.pathname.slice(-1) === '/') {
+                url.pathname += 'index.html';
+                link.href = url.href;
+            }
+        });
+    }
+
     // ----- Theme toggle -----
     var toggle = document.querySelector('.theme-toggle');
     var media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -112,9 +125,18 @@
         }
     }
 
-    highlightRead(hashId(), false);
+    // The home page shows only a few reads. A shared link to a read that lives only in the
+    // library (/#<id> with no such element here) goes to /library/#<id> instead.
+    var libraryCard = document.querySelector('.lib-card');
+    function redirectToLibrary(id) {
+        if (!id || !libraryCard || document.getElementById(id)) return false;
+        window.location.replace(libraryCard.href.split('#')[0] + '#' + encodeURIComponent(id));
+        return true;
+    }
+
+    if (!redirectToLibrary(hashId())) highlightRead(hashId(), false);
     window.addEventListener('hashchange', function () {
-        highlightRead(hashId(), true);
+        if (!redirectToLibrary(hashId())) highlightRead(hashId(), true);
     });
 
     // Copy-link buttons next to each read.

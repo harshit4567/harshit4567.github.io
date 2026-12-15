@@ -754,6 +754,97 @@ svg.icon-fill {
     }
 }
 
+/* "Visit my library" card under the reads on the home page. */
+.lib-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    /* Same outdent as .read-list so the shelf lines up with the read icons. */
+    margin: 12px -19px 0;
+    padding: 14px 18px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lib-card:hover {
+    border-style: solid;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.lib-card-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.lib-card-title {
+    font-weight: 500;
+    line-height: 1.45;
+    transition: color 0.15s ease;
+}
+
+.lib-card-sub {
+    margin-top: 2px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.lib-card:hover .lib-card-title,
+.lib-card:hover .arrow {
+    color: var(--accent);
+}
+
+.lib-card:hover .arrow {
+    transform: translateX(3px);
+}
+
+/* Hairline shelf: a flat pile and a row of books. On hover the last book tips over. */
+.shelf {
+    width: 56px;
+    height: 40px;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: color 0.2s ease;
+}
+
+.shelf svg {
+    width: 56px;
+    height: 40px;
+    overflow: visible;
+    stroke-width: 1;
+}
+
+.shelf-board {
+    stroke-width: 1.4;
+}
+
+.shelf-book {
+    fill: var(--surface);
+}
+
+.shelf-band {
+    stroke: var(--subtle);
+}
+
+.shelf-tip {
+    transform-box: fill-box;
+    transform-origin: right bottom;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.lib-card:hover .shelf {
+    color: var(--accent);
+}
+
+.lib-card:hover .shelf-tip {
+    transform: rotate(12deg);
+}
+
 /* Highlight for a read opened from a shared link (/#<id>). */
 .read-item.is-highlighted {
     animation: read-highlight 2.8s ease both;
@@ -887,6 +978,18 @@ svg.icon-fill {
 /* ---------- Article (musing) pages ---------- */
 .article {
     padding: 64px 0 24px;
+}
+
+/* Library page: every good read. */
+.library {
+    padding: 64px 0 48px;
+}
+
+.library-intro {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--muted);
 }
 
 .back-link {
