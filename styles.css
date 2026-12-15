@@ -4,7 +4,9 @@
     --surface: #ffffff;
     --text: #1c1917;
     --muted: #6b6560;
+    /* --subtle is for lines and decoration; --faint is the lightest text that stays readable (4.5:1). */
     --subtle: #a8a29e;
+    --faint: #78716c;
     --border: #e7e5e4;
     --accent: #2f5bea;
     --accent-soft: rgba(47, 91, 234, 0.08);
@@ -26,6 +28,7 @@
     --text: #ededec;
     --muted: #a1a1a0;
     --subtle: #6e6e6c;
+    --faint: #858583;
     --border: #262628;
     --accent: #8aa4ff;
     --accent-soft: rgba(138, 164, 255, 0.1);
@@ -40,6 +43,7 @@
         --text: #ededec;
         --muted: #a1a1a0;
         --subtle: #6e6e6c;
+        --faint: #858583;
         --border: #262628;
         --accent: #8aa4ff;
         --accent-soft: rgba(138, 164, 255, 0.1);
@@ -526,6 +530,78 @@ svg.icon-fill {
 }
 
 /* ---------- Musings list ---------- */
+/* Placeholder until the first musing is published: a simmering pot with rising steam
+   and a softly pulsing dot inside. */
+.pot {
+    display: flex;
+    padding: 6px 0;
+    /* The drawing starts 9px into its box; pull it left to line up with the section title. */
+    margin-left: -9px;
+}
+
+.pot svg {
+    width: 40px;
+    height: 40px;
+    overflow: visible;
+    color: var(--muted);
+    stroke-width: 1;
+}
+
+.pot-body {
+    fill: var(--surface);
+}
+
+.pot-steam {
+    stroke: var(--subtle);
+    opacity: 0;
+    animation: pot-steam 2.4s ease-in-out infinite;
+}
+
+.pot-steam.p2 {
+    animation-delay: 0.8s;
+}
+
+.pot-steam.p3 {
+    animation-delay: 1.6s;
+}
+
+.pot-glow {
+    fill: var(--accent);
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pot-glow 2s ease-in-out infinite;
+}
+
+@keyframes pot-steam {
+    0% {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes pot-glow {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .post-list {
     list-style: none;
     margin: 0;
@@ -554,7 +630,7 @@ svg.icon-fill {
 .post-meta {
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--subtle);
+    color: var(--faint);
     white-space: nowrap;
     transition: color 0.15s ease;
 }
@@ -701,7 +777,7 @@ svg.icon-fill {
     border: 1px solid transparent;
     border-radius: 8px;
     background: transparent;
-    color: var(--subtle);
+    color: var(--faint);
     cursor: pointer;
     opacity: 0;
     transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -972,7 +1048,7 @@ svg.icon-fill {
     padding-top: 28px;
     padding-bottom: 40px;
     font-size: 14px;
-    color: var(--subtle);
+    color: var(--faint);
 }
 
 /* ---------- Article (musing) pages ---------- */
@@ -1019,7 +1095,7 @@ svg.icon-fill {
     margin-top: 12px;
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--subtle);
+    color: var(--faint);
 }
 
 .article-body {
@@ -1132,6 +1208,15 @@ svg.icon-fill {
     .js .reveal {
         opacity: 1;
         transform: none;
+    }
+
+    .pot-steam,
+    .pot-glow {
+        animation: none;
+    }
+
+    .pot-steam {
+        opacity: 1;
     }
 
     .read-item.is-highlighted,

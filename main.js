@@ -45,7 +45,6 @@
     function onScroll() {
         if (header) header.classList.toggle('scrolled', window.scrollY > 8);
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
     // ----- Footer year -----
@@ -84,12 +83,14 @@
         setActive(current);
     }
 
+    // One scroll listener, run at most once per frame, updates the header and the nav.
     var ticking = false;
     window.addEventListener('scroll', function () {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(function () {
             ticking = false;
+            onScroll();
             updateActive();
         });
     }, { passive: true });
