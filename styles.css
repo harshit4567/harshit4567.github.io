@@ -22,36 +22,6 @@
     color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-    --bg: #0c0c0d;
-    --surface: #151517;
-    --text: #ededec;
-    --muted: #a1a1a0;
-    --subtle: #6e6e6c;
-    --faint: #858583;
-    --border: #262628;
-    --accent: #8aa4ff;
-    --accent-soft: rgba(138, 164, 255, 0.1);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
-    color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        --bg: #0c0c0d;
-        --surface: #151517;
-        --text: #ededec;
-        --muted: #a1a1a0;
-        --subtle: #6e6e6c;
-        --faint: #858583;
-        --border: #262628;
-        --accent: #8aa4ff;
-        --accent-soft: rgba(138, 164, 255, 0.1);
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
-        color-scheme: dark;
-    }
-}
-
 /* ---------- Base ---------- */
 *,
 *::before,
@@ -202,47 +172,6 @@ svg.icon-fill {
     background: var(--accent-soft);
 }
 
-.theme-toggle {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.theme-toggle:hover {
-    color: var(--text);
-    border-color: var(--subtle);
-}
-
-.theme-toggle .icon-sun {
-    display: none;
-}
-
-:root[data-theme="dark"] .theme-toggle .icon-sun {
-    display: block;
-}
-
-:root[data-theme="dark"] .theme-toggle .icon-moon {
-    display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .theme-toggle .icon-sun {
-        display: block;
-    }
-
-    :root:not([data-theme="light"]) .theme-toggle .icon-moon {
-        display: none;
-    }
-}
-
 /* ---------- Hero ---------- */
 .hero {
     padding: 96px 0 72px;
@@ -252,6 +181,188 @@ svg.icon-fill {
     font-size: clamp(36px, 7vw, 52px);
     letter-spacing: -0.035em;
     margin-bottom: 20px;
+}
+
+/* ---------- Reading cat (in the nav bar) ---------- */
+/*
+ * At the top of the page the cat sits at the end of the nav bar, reading. Once the header shows
+ * its divider (.scrolled), the cat ducks behind it so only its ears and eyes peek over the line,
+ * and puts the book away. On hover it rises a little to show its nose.
+ */
+.nav-cat {
+    --cat-w: 60px;
+    /* How far the cat ducks: show the top 62 of its 112 viewBox units (ears and eyes). */
+    --cat-duck: calc(var(--cat-w) * 50 / 120);
+    position: relative;
+    flex-shrink: 0;
+    align-self: stretch;
+    width: var(--cat-w);
+}
+
+/* Everything below the header's bottom edge (the divider) is hidden. The extra room on top
+   lets the cat rise on hover without its ears being cut off. */
+.nav-cat-clip {
+    position: absolute;
+    inset: -24px 0 0 0;
+    overflow: hidden;
+}
+
+.cat {
+    --cat-fur: #1c1917;
+    --cat-whisker: #9c948c;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--cat-w);
+    height: auto;
+    stroke: none;
+    stroke-width: 1;
+    transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.site-header.scrolled .cat {
+    transform: translateY(var(--cat-duck));
+}
+
+.site-header.scrolled .cat:hover {
+    transform: translateY(calc(var(--cat-duck) - 7px));
+}
+
+/* The book fades out once the cat is below the line, and comes back before it sits up. */
+.cat-book {
+    transition: opacity 0.15s ease;
+}
+
+.site-header.scrolled .cat-book {
+    opacity: 0;
+    transition: opacity 0.2s ease 0.3s;
+}
+
+.cat-fur,
+.cat-lid {
+    fill: var(--cat-fur);
+}
+
+.cat-ear-inner {
+    fill: #c8652f;
+}
+
+.cat-eye-shape {
+    fill: #e8b33f;
+}
+
+.cat-pupil-shape {
+    fill: #15110e;
+}
+
+.cat-nose {
+    fill: #d98a86;
+    opacity: 0;
+}
+
+/*
+ * At rest the cat reads with level, half-closed lids. On hover it looks up, intrigued:
+ * eyes open a little wider, the left lid lifts, the right lid tips down at the outer corner,
+ * the pupils turn into taller ovals and a small nose appears. Transforms use view-box
+ * coordinates so each one pivots on its eye centre (45,54 and 75,54).
+ */
+.cat-eye,
+.cat-pupil-shape,
+.cat-lid {
+    transform-box: view-box;
+    transition: transform 0.35s ease;
+}
+
+.cat-eye-l,
+.cat-pupil-l,
+.cat-lid-l {
+    transform-origin: 45px 54px;
+}
+
+.cat-eye-r,
+.cat-pupil-r,
+.cat-lid-r {
+    transform-origin: 75px 54px;
+}
+
+/* Shorter on the eyes so they reopen quickly after a blink. */
+.cat-eye {
+    transition-duration: 0.2s;
+}
+
+.cat-nose {
+    transition: opacity 0.35s ease;
+}
+
+.cat:hover .cat-eye {
+    transform: scale(1.0625, 1.077);
+}
+
+.cat:hover .cat-pupil-shape {
+    transform: scale(0.87, 1.03);
+}
+
+.cat:hover .cat-lid-l {
+    transform: translateY(-4px);
+}
+
+.cat:hover .cat-lid-r {
+    transform: rotate(5deg) translateY(-0.7px);
+}
+
+.cat:hover .cat-nose {
+    opacity: 1;
+}
+
+/* Blink by squashing the eyes shut under the lids. */
+.cat.is-blinking .cat-eye {
+    transform: scaleY(0.05);
+    transition-duration: 0.07s;
+}
+
+.cat.is-blinking:hover .cat-eye {
+    transform: scale(1.0625, 0.05);
+}
+
+.cat-pages {
+    fill: #efe5cf;
+    stroke: #d3c6a6;
+    stroke-width: 0.6;
+}
+
+.cat-page-lines {
+    stroke: #d3c6a6;
+    stroke-width: 0.6;
+}
+
+.cat-cover {
+    fill: #56704c;
+    stroke: #415a3a;
+    stroke-width: 0.8;
+}
+
+.cat-cover-frame {
+    stroke: #6f8a63;
+    stroke-width: 0.7;
+}
+
+.cat-spine {
+    fill: #4a6342;
+}
+
+.cat-spine-bands {
+    stroke: #a89a63;
+    stroke-width: 0.8;
+}
+
+.cat-toes {
+    stroke: color-mix(in srgb, var(--cat-fur) 70%, #fff);
+    stroke-width: 0.7;
+}
+
+.cat-whiskers {
+    stroke: var(--cat-whisker);
+    stroke-width: 0.6;
 }
 
 .lede {
@@ -1151,12 +1262,12 @@ svg.icon-fill {
         white-space: nowrap;
     }
 
-    .theme-toggle {
-        flex-shrink: 0;
-    }
-
     .hero {
         padding: 64px 0 48px;
+    }
+
+    .nav-cat {
+        --cat-w: 46px;
     }
 
     .lede {

@@ -9,16 +9,8 @@
     <meta property="og:description" content="Software engineer at Glean, building LLM infra. Previously at Google on Enterprise Search.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://harshit4567.github.io/">
-    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafaf9">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c1917'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-size='36' font-weight='600' fill='%23fafaf9'>H</text></svg>">
-    <script>
-        // Apply the saved theme before first paint to avoid a flash.
-        (function () {
-            var saved = localStorage.getItem('theme');
-            if (saved) document.documentElement.setAttribute('data-theme', saved);
-        })();
-    </script>
     <link rel="stylesheet" href="./styles.css">
     <!-- Chrome fetches the library page when someone hovers its link, so it opens instantly. -->
     <script type="speculationrules">
@@ -37,10 +29,46 @@
                 <a href="#reads">Reads</a>
                 <a href="#contact">Contact</a>
             </nav>
-            <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-                <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </button>
+            <!-- A black cat reading in the nav bar. Once the page scrolls, it ducks behind the header's
+                 divider and peeks over it. main.js moves the pupils to follow the pointer; styles.css
+                 handles the ducking and the intrigued look on hover. -->
+            <div class="nav-cat">
+                <div class="nav-cat-clip">
+                <svg class="cat" viewBox="0 0 120 112" aria-hidden="true">
+                    <defs>
+                        <clipPath id="cat-eye-l"><ellipse cx="45" cy="54" rx="8" ry="6.5"/></clipPath>
+                        <clipPath id="cat-eye-r"><ellipse cx="75" cy="54" rx="8" ry="6.5"/></clipPath>
+                    </defs>
+                    <path class="cat-fur" d="M22 48C22 31 24 15 29 6C37 12 45 20 53 28ZM98 48C98 31 96 15 91 6C83 12 75 20 67 28Z"/>
+                    <path class="cat-ear-inner" d="M27 35C27 25 28 18 30 13C35 18 39 22 43 27ZM93 35C93 25 92 18 90 13C85 18 81 22 77 27Z"/>
+                    <path class="cat-fur" d="M20 60C18 38 34 24 60 24C86 24 102 38 100 60C100 76 86 86 60 86C34 86 20 76 20 60Z"/>
+                    <g class="cat-eye cat-eye-l" clip-path="url(#cat-eye-l)">
+                        <ellipse class="cat-eye-shape" cx="45" cy="54" rx="8" ry="6.5"/>
+                        <g class="cat-pupil"><ellipse class="cat-pupil-shape cat-pupil-l" cx="45" cy="54" rx="2.6" ry="3.6"/></g>
+                    </g>
+                    <g class="cat-eye cat-eye-r" clip-path="url(#cat-eye-r)">
+                        <ellipse class="cat-eye-shape" cx="75" cy="54" rx="8" ry="6.5"/>
+                        <g class="cat-pupil"><ellipse class="cat-pupil-shape cat-pupil-r" cx="75" cy="54" rx="2.6" ry="3.6"/></g>
+                    </g>
+                    <!-- Lids sit outside the eye clip so they fully cover the eye's anti-aliased edge. -->
+                    <rect class="cat-lid cat-lid-l" x="32" y="38" width="26" height="14.5"/>
+                    <rect class="cat-lid cat-lid-r" x="62" y="38" width="26" height="14.5"/>
+                    <path class="cat-nose" d="M57.4 63.2h5.2l-2.6 2.8z"/>
+                    <g class="cat-book">
+                    <path class="cat-pages" d="M20 71Q38 60 60 68V78H20ZM100 71Q82 60 60 68V78H100Z"/>
+                    <path class="cat-page-lines" d="M24 71Q40 63 59 70M28 72Q42 66 59 72M96 71Q80 63 61 70M92 72Q78 66 61 72"/>
+                    <path class="cat-cover" d="M17 73Q38 67 60 73V110Q38 104 19 108ZM103 73Q82 67 60 73V110Q82 104 101 108Z"/>
+                    <path class="cat-cover-frame" d="M24 78Q38 74 54 78V103Q38 100 25 102ZM96 78Q82 74 66 78V103Q82 100 95 102Z"/>
+                    <rect class="cat-spine" x="56.5" y="71" width="7" height="40" rx="1.5"/>
+                    <path class="cat-spine-bands" d="M57 77H63M57 80H63M57 102H63M57 105H63"/>
+                    <ellipse class="cat-fur" cx="20" cy="85" rx="9" ry="11"/>
+                    <ellipse class="cat-fur" cx="100" cy="87" rx="9" ry="11"/>
+                    <path class="cat-toes" d="M14 82Q20 79 26 82M14 87Q20 84 26 87M94 84Q100 81 106 84M94 89Q100 86 106 89"/>
+                    </g>
+                    <path class="cat-whiskers" d="M40 65L5 57M40 68L3 67M40 71L7 77M80 65L115 57M80 68L117 67M80 71L113 77"/>
+                </svg>
+                </div>
+            </div>
         </div>
     </header>
 

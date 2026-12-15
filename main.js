@@ -15,31 +15,6 @@
         });
     }
 
-    // ----- Theme toggle -----
-    var toggle = document.querySelector('.theme-toggle');
-    var media = window.matchMedia('(prefers-color-scheme: dark)');
-
-    function currentTheme() {
-        return root.getAttribute('data-theme') || (media.matches ? 'dark' : 'light');
-    }
-
-    function syncThemeColor() {
-        var color = currentTheme() === 'dark' ? '#0c0c0d' : '#fafaf9';
-        document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
-            meta.setAttribute('content', color);
-        });
-    }
-
-    if (toggle) {
-        toggle.addEventListener('click', function () {
-            var next = currentTheme() === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', next);
-            localStorage.setItem('theme', next);
-            syncThemeColor();
-        });
-    }
-    if (root.getAttribute('data-theme')) syncThemeColor();
-
     // ----- Header border on scroll -----
     var header = document.querySelector('.site-header');
     function onScroll() {
@@ -184,6 +159,100 @@
             });
         });
     });
+
+    // ----- Reading cat: its eyes follow the pointer -----
+    var cats = document.querySelectorAll('.cat');
+    if (cats.length) {
+        // Pupil travel inside the eye, in SVG units.
+        var MAX_X = 4.5;
+        var MAX_Y = 2.6;
+        // With no pointer, the cat looks part of the way toward the middle of the screen,
+        // so it reads the page wherever it sits.
+        var REST_REACH = 0.7;
+
+        var eyes = [];
+        cats.forEach(function (cat) {
+            cat.querySelectorAll('.cat-eye').forEach(function (eye) {
+                eyes.push({ shape: eye.querySelector('.cat-eye-shape'), pupil: eye.querySelector('.cat-pupil'), x: 0, y: 0, tx: 0, ty: 0 });
+            });
+        });
+        var pointer = null;
+        var frame = 0;
+
+        function aim() {
+            var target = pointer || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+            eyes.forEach(function (eye) {
+                var box = eye.shape.getBoundingClientRect();
+                var dx = target.x - (box.left + box.width / 2);
+                var dy = target.y - (box.top + box.height / 2);
+                var reach = pointer ? Math.min(1, Math.hypot(dx, dy) / 160) : REST_REACH;
+                var angle = Math.atan2(dy, dx);
+                eye.tx = Math.cos(angle) * MAX_X * reach;
+                eye.ty = Math.sin(angle) * MAX_Y * reach;
+            });
+        }
+
+        // Ease the pupils toward their targets, then stop until the pointer moves again.
+        function step() {
+            frame = 0;
+            aim();
+            var moving = false;
+            eyes.forEach(function (eye) {
+                eye.x += (eye.tx - eye.x) * 0.25;
+                eye.y += (eye.ty - eye.y) * 0.25;
+                if (Math.abs(eye.tx - eye.x) > 0.02 || Math.abs(eye.ty - eye.y) > 0.02) moving = true;
+                eye.pupil.setAttribute('transform', 'translate(' + eye.x.toFixed(2) + ' ' + eye.y.toFixed(2) + ')');
+            });
+            if (moving) frame = requestAnimationFrame(step);
+        }
+
+        function look() {
+            if (!frame) frame = requestAnimationFrame(step);
+        }
+
+        function track(event) {
+            pointer = { x: event.clientX, y: event.clientY };
+            look();
+        }
+
+        function rest() {
+            pointer = null;
+            look();
+        }
+
+        window.addEventListener('pointermove', track, { passive: true });
+        window.addEventListener('pointerdown', track, { passive: true });
+        window.addEventListener('scroll', look, { passive: true });
+        window.addEventListener('resize', look);
+        window.addEventListener('blur', rest);
+        document.documentElement.addEventListener('mouseleave', rest);
+        aim();
+        eyes.forEach(function (eye) {
+            eye.x = eye.tx;
+            eye.y = eye.ty;
+        });
+        step();
+
+        // Blink every few seconds, now and then twice in a row.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            cats.forEach(function (cat) {
+                var blink = function (then) {
+                    cat.classList.add('is-blinking');
+                    setTimeout(function () {
+                        cat.classList.remove('is-blinking');
+                        if (then) setTimeout(then, 180);
+                    }, 140);
+                };
+                var scheduleBlink = function () {
+                    setTimeout(function () {
+                        if (!document.hidden) blink(Math.random() < 0.25 ? function () { blink(); } : null);
+                        scheduleBlink();
+                    }, 2500 + Math.random() * 4500);
+                };
+                scheduleBlink();
+            });
+        }
+    }
 
     if (!('IntersectionObserver' in window)) {
         document.querySelectorAll('.reveal').forEach(function (el) {
