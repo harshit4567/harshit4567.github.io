@@ -19,6 +19,58 @@
     var header = document.querySelector('.site-header');
     function onScroll() {
         if (header) header.classList.toggle('scrolled', window.scrollY > 8);
+        updateLogoSwap();
+    }
+
+    // ----- Logo swap (home page) -----
+    // The hero name fades out just before it reaches the divider (styles.css, .hero-name). Once it
+    // is about three quarters faded, the header gets .docked and the nav swaps the "h." mark for
+    // "harshit.". Browsers without scroll-driven animations get the fade from here instead.
+    var slot = document.querySelector('.brand-slot');
+    var heroName = document.querySelector('.hero-name');
+    var cssFade = window.CSS && CSS.supports('animation-timeline: scroll()');
+    var fadeStart = 0, fadeEnd = 1, dockAt = Infinity;
+
+    function measureLogoSwap() {
+        if (!slot || !heroName || !header) return;
+        // The tops of the name's tallest letters sit about 0.74em above its baseline.
+        var baseline = document.createElement('i');
+        baseline.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+        heroName.appendChild(baseline);
+        var textTop = baseline.getBoundingClientRect().top + window.scrollY -
+            0.74 * parseFloat(getComputedStyle(heroName).fontSize);
+        baseline.remove();
+        fadeEnd = Math.max(1, textTop - header.offsetHeight);
+        fadeStart = Math.max(0, fadeEnd - Math.min(56, fadeEnd * 0.4));
+        dockAt = fadeStart + (fadeEnd - fadeStart) * 0.75;
+        root.style.setProperty('--hero-fade-start', fadeStart + 'px');
+        root.style.setProperty('--hero-fade-end', fadeEnd + 'px');
+        updateLogoSwap();
+    }
+
+    function updateLogoSwap() {
+        if (!slot || !heroName || !header) return;
+        var y = window.scrollY;
+        var docked = header.classList.contains('docked');
+        // A few pixels of hysteresis so a resting trackpad can't make it flicker.
+        if (!docked && y >= dockAt) header.classList.add('docked');
+        else if (docked && y < dockAt - 6) header.classList.remove('docked');
+        if (!cssFade) {
+            heroName.style.opacity = String(1 - Math.min(1, Math.max(0, (y - fadeStart) / (fadeEnd - fadeStart))));
+        }
+    }
+
+    if (slot && heroName && header) {
+        // Opening the page partway down shows the right logo without playing the swap.
+        header.classList.add('instant');
+        measureLogoSwap();
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () { header.classList.remove('instant'); });
+        });
+        window.addEventListener('load', measureLogoSwap);
+        window.addEventListener('resize', measureLogoSwap);
+        // The hero's enter animation nudges the heading for its first moments; measure after it.
+        heroName.parentElement.addEventListener('animationend', measureLogoSwap);
     }
     onScroll();
 
@@ -26,73 +78,7 @@
     var year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
 
-    // ----- Highlight the nav link for the section in view -----
-    var navLinks = document.querySelectorAll('.site-nav a');
-    var sections = Array.prototype.map.call(navLinks, function (link) {
-        return document.querySelector(link.getAttribute('href'));
-    }).filter(Boolean);
-
-    // On narrow screens the nav scrolls sideways with no scrollbar. Fade whichever edge has more
-    // links past it, and scroll the active link into view so it is never hidden off the edge.
-    var nav = document.querySelector('.site-nav');
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    function updateNavFade() {
-        if (!nav) return;
-        var max = nav.scrollWidth - nav.clientWidth;
-        nav.classList.toggle('fade-start', nav.scrollLeft > 1);
-        nav.classList.toggle('fade-end', nav.scrollLeft < max - 1);
-    }
-
-    function revealInNav(link) {
-        if (!nav || nav.scrollWidth <= nav.clientWidth) return;
-        var navBox = nav.getBoundingClientRect();
-        var box = link.getBoundingClientRect();
-        var by = 0;
-        if (box.left < navBox.left) by = box.left - navBox.left - 24;
-        else if (box.right > navBox.right) by = box.right - navBox.right + 24;
-        if (by) nav.scrollBy({ left: by, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    }
-
-    if (nav) {
-        nav.addEventListener('scroll', updateNavFade, { passive: true });
-        window.addEventListener('resize', updateNavFade);
-        updateNavFade();
-    }
-
-    var activeId = null;
-
-    function setActive(id) {
-        if (id === activeId) return;
-        activeId = id;
-        navLinks.forEach(function (link) {
-            var isActive = link.getAttribute('href') === '#' + id;
-            link.classList.toggle('active', isActive);
-            if (isActive) revealInNav(link);
-        });
-    }
-
-    // Active section = the last one whose top has passed 40% of the viewport.
-    // Nothing is active at the very top; the last section is active at the very bottom.
-    function updateActive() {
-        if (!sections.length) return;
-        if (window.scrollY < 40) {
-            setActive('');
-            return;
-        }
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-            setActive(sections[sections.length - 1].id);
-            return;
-        }
-        var line = window.innerHeight * 0.4;
-        var current = '';
-        sections.forEach(function (section) {
-            if (section.getBoundingClientRect().top <= line) current = section.id;
-        });
-        setActive(current);
-    }
-
-    // One scroll listener, run at most once per frame, updates the header and the nav.
+    // One scroll listener, run at most once per frame, updates the header.
     var ticking = false;
     window.addEventListener('scroll', function () {
         if (ticking) return;
@@ -100,12 +86,8 @@
         requestAnimationFrame(function () {
             ticking = false;
             onScroll();
-            updateActive();
         });
     }, { passive: true });
-    window.addEventListener('resize', updateActive);
-    window.addEventListener('load', updateActive);
-    updateActive();
 
     // ----- Shared links to a good read (/#<id>) -----
     // Opening the site with a read's id in the hash scrolls to that read and highlights it.
@@ -137,10 +119,10 @@
 
     // The home page shows only a few reads. A shared link to a read that lives only in the
     // library (/#<id> with no such element here) goes to /library/#<id> instead.
-    var libraryCard = document.querySelector('.lib-card');
+    var libraryLink = document.querySelector('.lib-card');
     function redirectToLibrary(id) {
-        if (!id || !libraryCard || document.getElementById(id)) return false;
-        window.location.replace(libraryCard.href.split('#')[0] + '#' + encodeURIComponent(id));
+        if (!id || !libraryLink || document.getElementById(id)) return false;
+        window.location.replace(libraryLink.href.split('#')[0] + '#' + encodeURIComponent(id));
         return true;
     }
 

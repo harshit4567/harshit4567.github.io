@@ -18,6 +18,9 @@
     --enter-duration: 300ms;
     --enter-ease: ease-out;
     --enter-step: 100ms;
+    /* A damped spring with about 5% overshoot, sampled as a linear() curve; used by the logo swap. */
+    --spring: linear(0, 0.0271, 0.096, 0.1911, 0.2998, 0.4126, 0.5225, 0.6248, 0.7164, 0.7957, 0.8624, 0.9166, 0.9593, 0.9916, 1.0149, 1.0306, 1.0402, 1.0449, 1.046, 1.0443, 1.0409, 1.0364, 1.0314, 1.0262, 1.0212, 1.0165, 1.0124, 1.0089, 1.0059, 1.0035, 1.0016, 1.0002, 0.9992, 0.9985, 0.9981, 0.9979, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -152,46 +155,90 @@ svg.icon-fill {
     border-bottom-color: var(--border);
 }
 
+/* Just the logo on the left and the reading cat on the right. */
 .header-inner {
     height: 100%;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 24px;
 }
 
 .brand {
+    justify-self: start;
     font-weight: 600;
     font-size: 17px;
     letter-spacing: -0.02em;
 }
 
+/* Home page logo slot. The "h." mark and "harshit." share one cell; the slot clips them, so the
+   swap rolls like a ticker: the mark rises up and out while the name rises in from below and
+   settles with a small spring. main.js adds .docked once the hero name reaches the divider. */
+.brand-slot {
+    justify-self: start;
+    display: grid;
+    align-items: center;
+    overflow: clip;
+    overflow-clip-margin: 3px;
+}
+
+.brand-slot > * {
+    grid-area: 1 / 1;
+}
+
+/* A black "h" with the blue dot, in a very light gray circle. */
+.mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding-left: 1px;
+    border-radius: 50%;
+    background: #efeeec;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.brand-slot .mark {
+    transition:
+        opacity 120ms ease-out 40ms,
+        transform 480ms var(--spring) 40ms;
+}
+
+.site-header.docked .brand-slot .mark {
+    opacity: 0;
+    transform: translateY(-100%);
+    transition:
+        opacity 180ms ease-in,
+        transform 200ms var(--ease-exit);
+}
+
+.brand-slot .brand {
+    opacity: 0;
+    transform: translateY(100%);
+    transition:
+        opacity 180ms ease-in,
+        transform 200ms var(--ease-exit);
+}
+
+.site-header.docked .brand-slot .brand {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 120ms ease-out 40ms,
+        transform 480ms var(--spring) 40ms;
+}
+
+/* Opening the page partway down shows the right logo without playing the swap. */
+.site-header.instant .brand-slot > * {
+    transition: none;
+}
+
 .brand-dot {
     color: var(--accent);
-}
-
-.site-nav {
-    display: flex;
-    gap: 4px;
-    margin-left: auto;
-    min-width: 0;
-}
-
-.site-nav a {
-    position: relative;
-    padding: 6px 10px;
-    font-size: 14px;
-    color: var(--muted);
-    border-radius: 8px;
-    transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.site-nav a:hover {
-    color: var(--text);
-}
-
-.site-nav a.active {
-    color: var(--text);
-    background: var(--accent-soft);
 }
 
 /* ---------- Hero ---------- */
@@ -199,10 +246,29 @@ svg.icon-fill {
     padding: 96px 0 72px;
 }
 
+/* The name in the logo's weight, a large copy of the brand mark. */
 .hero h1 {
     font-size: clamp(36px, 7vw, 52px);
+    font-weight: 600;
     letter-spacing: -0.035em;
     margin-bottom: 20px;
+}
+
+/* The hero name fades out just before it reaches the divider, so it never shows crossing the line
+   (the nav logo takes over from there). The fade is tied to the scroll position; main.js sets the
+   range from the page layout. */
+@supports (animation-timeline: scroll()) {
+    .hero-name {
+        animation: hero-name-out linear both;
+        animation-timeline: scroll(root);
+        animation-range: var(--hero-fade-start, 0px) var(--hero-fade-end, 1px);
+    }
+}
+
+@keyframes hero-name-out {
+    to {
+        opacity: 0;
+    }
 }
 
 /* On load the greeting, the intro and each button enter in turn. `backwards` only holds the
@@ -250,7 +316,7 @@ svg.icon-fill {
     /* How far the cat ducks: show the top 62 of its 112 viewBox units (ears and eyes). */
     --cat-duck: calc(var(--cat-w) * 50 / 120);
     position: relative;
-    flex-shrink: 0;
+    justify-self: end;
     align-self: stretch;
     width: var(--cat-w);
 }
@@ -481,6 +547,13 @@ svg.icon-fill {
 
 .button:active {
     scale: 0.96;
+}
+
+/* A logo-only button (GitHub, LinkedIn): square, the logo centred. */
+.button.button-icon {
+    --pad: 0px;
+    width: 42px;
+    justify-content: center;
 }
 
 .button-primary,
@@ -1301,6 +1374,12 @@ svg.icon-fill {
     color: var(--accent);
 }
 
+/* Musings and good reads, each under its own divider. */
+.library-section {
+    padding: 40px 0 8px;
+    border-top: 1px solid var(--border);
+}
+
 .article-header {
     margin-bottom: 40px;
 }
@@ -1348,6 +1427,40 @@ svg.icon-fill {
 .reveal > :nth-child(n + 4) { --stagger: 3; }
 
 /* ---------- Responsive ---------- */
+/* Desktop: the introduction and the whole experience timeline fit in the first screen. The gaps
+   above the name, below the buttons, above Experience and between jobs share the height left after
+   the content (about 680px, header included), so they shrink on short windows (down to a
+   floor reached at about 800px tall) and grow back to their full size on tall ones. */
+@media (min-width: 641px) {
+    :root {
+        --spare: calc(100vh - 680px);
+    }
+
+    .hero {
+        padding: clamp(28px, var(--spare) * 0.237, 96px) 0 clamp(24px, var(--spare) * 0.203, 72px);
+    }
+
+    .hero h1 {
+        margin-bottom: 14px;
+    }
+
+    .hero-links {
+        margin-top: 24px;
+    }
+
+    .hero + .section {
+        padding-top: clamp(24px, var(--spare) * 0.203, 48px);
+    }
+
+    .hero + .section .section-title {
+        margin-bottom: 16px;
+    }
+
+    .hero + .section .timeline {
+        --item-gap: clamp(14px, var(--spare) * 0.119, 28px);
+    }
+}
+
 @media (max-width: 640px) {
     .container {
         padding: 0 20px;
@@ -1357,34 +1470,8 @@ svg.icon-fill {
         gap: 8px;
     }
 
-    /* Below about 414px the links overflow and scroll sideways with no scrollbar. main.js adds
-       fade-start / fade-end while there is more to scroll that way, so the clipped edge reads as
-       "more here" instead of a cut-off word. */
-    .site-nav {
-        --fade-start: 0px;
-        --fade-end: 0px;
-        gap: 0;
-        overflow-x: auto;
-        scrollbar-width: none;
-        mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
-    }
-
-    .site-nav.fade-start {
-        --fade-start: 24px;
-    }
-
-    .site-nav.fade-end {
-        --fade-end: 24px;
-    }
-
-    .site-nav::-webkit-scrollbar {
-        display: none;
-    }
-
-    .site-nav a {
-        padding: 6px 5px;
-        font-size: 13px;
-        white-space: nowrap;
+    .button.button-icon {
+        width: 40px;
     }
 
     .hero {
