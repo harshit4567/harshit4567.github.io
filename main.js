@@ -32,9 +32,43 @@
         return document.querySelector(link.getAttribute('href'));
     }).filter(Boolean);
 
+    // On narrow screens the nav scrolls sideways with no scrollbar. Fade whichever edge has more
+    // links past it, and scroll the active link into view so it is never hidden off the edge.
+    var nav = document.querySelector('.site-nav');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function updateNavFade() {
+        if (!nav) return;
+        var max = nav.scrollWidth - nav.clientWidth;
+        nav.classList.toggle('fade-start', nav.scrollLeft > 1);
+        nav.classList.toggle('fade-end', nav.scrollLeft < max - 1);
+    }
+
+    function revealInNav(link) {
+        if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+        var navBox = nav.getBoundingClientRect();
+        var box = link.getBoundingClientRect();
+        var by = 0;
+        if (box.left < navBox.left) by = box.left - navBox.left - 24;
+        else if (box.right > navBox.right) by = box.right - navBox.right + 24;
+        if (by) nav.scrollBy({ left: by, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    if (nav) {
+        nav.addEventListener('scroll', updateNavFade, { passive: true });
+        window.addEventListener('resize', updateNavFade);
+        updateNavFade();
+    }
+
+    var activeId = null;
+
     function setActive(id) {
+        if (id === activeId) return;
+        activeId = id;
         navLinks.forEach(function (link) {
-            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+            var isActive = link.getAttribute('href') === '#' + id;
+            link.classList.toggle('active', isActive);
+            if (isActive) revealInNav(link);
         });
     }
 
@@ -140,18 +174,26 @@
         });
     }
 
+    // Screen readers often skip a changed aria-label, so "Link copied" goes through a polite live
+    // region. Clearing it first means copying twice in a row is announced twice.
+    var copyStatus = document.getElementById('copy-status');
+
+    function announce(message) {
+        if (!copyStatus) return;
+        copyStatus.textContent = '';
+        setTimeout(function () { copyStatus.textContent = message; }, 50);
+    }
+
     document.querySelectorAll('.read-share').forEach(function (button) {
-        var label = button.getAttribute('aria-label');
         button.addEventListener('click', function () {
             var id = button.closest('.read-item').id;
             var url = window.location.href.split('#')[0] + '#' + id;
             copyText(url).then(function () {
                 button.classList.add('copied');
-                button.setAttribute('aria-label', 'Link copied');
+                announce('Link copied');
                 clearTimeout(button.copiedTimer);
                 button.copiedTimer = setTimeout(function () {
                     button.classList.remove('copied');
-                    button.setAttribute('aria-label', label);
                 }, 1800);
             }, function () {
                 // Clipboard unavailable: put the link in the address bar instead.

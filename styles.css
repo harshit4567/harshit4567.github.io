@@ -11,6 +11,13 @@
     --accent: #2f5bea;
     --accent-soft: rgba(47, 91, 234, 0.08);
     --shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px rgba(28, 25, 23, 0.06);
+    /* A 1px ring plus a soft drop, used instead of a solid border so edges read as depth. */
+    --ring: 0 0 0 1px rgba(28, 25, 23, 0.08), 0 1px 2px -1px rgba(28, 25, 23, 0.08), 0 2px 4px 0 rgba(28, 25, 23, 0.04);
+    --ring-hover: 0 0 0 1px rgba(28, 25, 23, 0.12), 0 1px 2px -1px rgba(28, 25, 23, 0.1), 0 2px 4px 0 rgba(28, 25, 23, 0.06);
+    /* Enter animations: each block fades up out of a slight blur, one after another. */
+    --enter-duration: 300ms;
+    --enter-ease: ease-out;
+    --enter-step: 100ms;
 
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
@@ -52,10 +59,12 @@ h1, h2, h3 {
     line-height: 1.25;
     letter-spacing: -0.02em;
     font-weight: 600;
+    text-wrap: balance;
 }
 
 p {
     margin: 0;
+    text-wrap: pretty;
 }
 
 a {
@@ -111,6 +120,19 @@ svg.icon-fill {
 
 .skip-link:focus {
     top: 12px;
+}
+
+/* Read by screen readers, not shown on screen. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 
 /* ---------- Header ---------- */
@@ -181,6 +203,40 @@ svg.icon-fill {
     font-size: clamp(36px, 7vw, 52px);
     letter-spacing: -0.035em;
     margin-bottom: 20px;
+}
+
+/* On load the greeting, the intro and each button enter in turn. `backwards` only holds the
+   start frame during the delay, so hover transforms on the buttons still work afterwards. */
+.hero > *,
+.hero-links > * {
+    animation: enter var(--enter-duration) var(--enter-ease) backwards;
+    animation-delay: calc(var(--enter-step) * var(--stagger, 0));
+}
+
+.hero > :nth-child(2) { --stagger: 1; }
+.hero > :nth-child(3) { --stagger: 2; }
+.hero-links > :nth-child(1) { --stagger: 2; }
+.hero-links > :nth-child(2) { --stagger: 3; }
+.hero-links > :nth-child(3) { --stagger: 4; }
+
+/* The links row itself stays put; only its buttons animate. */
+.hero > .hero-links {
+    animation: none;
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+        filter: blur(4px);
+    }
+}
+
+/* Reduced motion swaps the rise and blur for a plain fade. */
+@keyframes enter-fade {
+    from {
+        opacity: 0;
+    }
 }
 
 /* ---------- Reading cat (in the nav bar) ---------- */
@@ -396,29 +452,45 @@ svg.icon-fill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    --pad: 18px;
     height: 42px;
-    padding: 0 18px;
+    padding: 0 var(--pad);
     font-size: 15px;
     font-weight: 500;
-    border: 1px solid var(--border);
+    /* Transparent, so forced-colors mode (which drops box-shadow) still draws an edge. */
+    border: 1px solid transparent;
     border-radius: 10px;
     background: var(--surface);
-    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    box-shadow: var(--ring);
+    transition: transform 0.15s ease, scale 0.15s ease-out, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
 }
 
-.button:hover {
-    border-color: var(--subtle);
-    transform: translateY(-1px);
+/* A leading icon looks further from the edge than text does; trim that side so the content
+   looks centred. */
+.button:has(> svg:first-child) {
+    padding-left: calc(var(--pad) - 2px);
 }
 
-.button-primary {
+/* Hover only where a pointer can hover; on touch, :hover sticks after a tap. */
+@media (hover: hover) {
+    .button:hover {
+        box-shadow: var(--ring-hover);
+        transform: translateY(-1px);
+    }
+}
+
+.button:active {
+    scale: 0.96;
+}
+
+.button-primary,
+.button-primary:hover {
     background: var(--text);
     color: var(--bg);
-    border-color: var(--text);
+    box-shadow: none;
 }
 
 .button-primary:hover {
-    border-color: var(--text);
     opacity: 0.9;
 }
 
@@ -770,10 +842,11 @@ svg.icon-fill {
     transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.read-item:hover {
-    border-color: var(--border);
-    background: var(--surface);
-    box-shadow: var(--shadow);
+@media (hover: hover) {
+    .read-item:hover {
+        background: var(--surface);
+        box-shadow: var(--ring), var(--shadow);
+    }
 }
 
 .read {
@@ -783,6 +856,8 @@ svg.icon-fill {
     flex: 1;
     min-width: 0;
     padding: 14px 8px 14px 18px;
+    /* Match the row's inner corner so the keyboard focus ring stays concentric with it. */
+    border-radius: calc(var(--radius) - 1px);
 }
 
 /*
@@ -857,6 +932,7 @@ svg.icon-fill {
 .read-title {
     font-weight: 500;
     line-height: 1.45;
+    text-wrap: balance;
     transition: color 0.15s ease;
 }
 
@@ -891,7 +967,11 @@ svg.icon-fill {
     color: var(--faint);
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    transition: opacity 0.15s ease, scale 0.15s ease-out, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.read-share:active {
+    scale: 0.96;
 }
 
 .read-item:hover .read-share,
@@ -906,22 +986,34 @@ svg.icon-fill {
     background: var(--surface);
 }
 
+/* Both icons share one grid cell; copying cross-fades the link into a check with a small
+   scale and blur, and back again. Transitions, so rapid clicks reverse smoothly. */
 .read-share svg {
+    grid-area: 1 / 1;
     width: 16px;
     height: 16px;
+    transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1), transform 0.3s cubic-bezier(0.2, 0, 0, 1), filter 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.read-share .icon-check {
+    color: var(--accent);
 }
 
 .read-share .icon-check,
 .read-share.copied .icon-link {
-    display: none;
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
 }
 
 .read-share.copied .icon-check {
-    display: block;
-    color: var(--accent);
+    opacity: 1;
+    transform: none;
+    filter: none;
 }
 
-.read-share.copied::after {
+/* The tooltip slides in from the button and simply fades out, faster than it came in. */
+.read-share::after {
     content: "Link copied";
     position: absolute;
     right: calc(100% + 6px);
@@ -933,6 +1025,20 @@ svg.icon-fill {
     background: var(--text);
     border-radius: 6px;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s ease-out;
+}
+
+.read-share.copied::after {
+    opacity: 1;
+    animation: tooltip-in 0.15s ease-out;
+}
+
+@keyframes tooltip-in {
+    from {
+        opacity: 0;
+        transform: translateX(4px);
+    }
 }
 
 @media (hover: none) {
@@ -955,10 +1061,12 @@ svg.icon-fill {
     transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.lib-card:hover {
-    border-style: solid;
-    background: var(--surface);
-    box-shadow: var(--shadow);
+@media (hover: hover) {
+    .lib-card:hover {
+        border-color: transparent;
+        background: var(--surface);
+        box-shadow: var(--ring), var(--shadow);
+    }
 }
 
 .lib-card-text {
@@ -1225,16 +1333,19 @@ svg.icon-fill {
 }
 
 /* ---------- Reveal on scroll ---------- */
-.js .reveal {
+/* The section's divider shows first, then its title, intro and content enter in turn. */
+.js .reveal:not(.visible) > * {
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-.js .reveal.visible {
-    opacity: 1;
-    transform: none;
+.js .reveal.visible > * {
+    animation: enter var(--enter-duration) var(--enter-ease) backwards;
+    animation-delay: calc(var(--enter-step) * var(--stagger, 0));
 }
+
+.reveal > :nth-child(2) { --stagger: 1; }
+.reveal > :nth-child(3) { --stagger: 2; }
+.reveal > :nth-child(n + 4) { --stagger: 3; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
@@ -1246,10 +1357,24 @@ svg.icon-fill {
         gap: 8px;
     }
 
+    /* Below about 414px the links overflow and scroll sideways with no scrollbar. main.js adds
+       fade-start / fade-end while there is more to scroll that way, so the clipped edge reads as
+       "more here" instead of a cut-off word. */
     .site-nav {
+        --fade-start: 0px;
+        --fade-end: 0px;
         gap: 0;
         overflow-x: auto;
         scrollbar-width: none;
+        mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    }
+
+    .site-nav.fade-start {
+        --fade-start: 24px;
+    }
+
+    .site-nav.fade-end {
+        --fade-end: 24px;
     }
 
     .site-nav::-webkit-scrollbar {
@@ -1279,8 +1404,8 @@ svg.icon-fill {
     }
 
     .button {
+        --pad: 13px;
         height: 40px;
-        padding: 0 13px;
         font-size: 14px;
         gap: 6px;
     }
@@ -1316,9 +1441,14 @@ svg.icon-fill {
         transition: none !important;
     }
 
-    .js .reveal {
-        opacity: 1;
-        transform: none;
+    .hero > *,
+    .hero-links > *,
+    .js .reveal.visible > * {
+        animation-name: enter-fade;
+    }
+
+    .read-share.copied::after {
+        animation: none;
     }
 
     .pot-steam,
