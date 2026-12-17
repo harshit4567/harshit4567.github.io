@@ -131,6 +131,20 @@
         if (!redirectToLibrary(hashId())) highlightRead(hashId(), true);
     });
 
+    // ----- Analytics -----
+    // GoatCounter (loaded at the end of each page) counts page views on its own. Reads open on
+    // other sites, so each open is sent as an event named read/<id>. auxclick covers middle-click.
+    function countRead(event) {
+        if (event.type === 'auxclick' && event.button !== 1) return;
+        var link = event.target.closest && event.target.closest('a.read');
+        var item = link && link.closest('.read-item');
+        if (!item || !window.goatcounter || !window.goatcounter.count) return;
+        var title = item.querySelector('.read-title');
+        window.goatcounter.count({ path: 'read/' + item.id, title: title ? title.textContent.trim() : item.id, event: true });
+    }
+    document.addEventListener('click', countRead);
+    document.addEventListener('auxclick', countRead);
+
     // Copy-link buttons next to each read.
     function copyText(value) {
         if (navigator.clipboard && window.isSecureContext) {
